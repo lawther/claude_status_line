@@ -417,8 +417,7 @@ fn build_output(data: &StatusData, level: CompressionLevel, now: u64) -> String 
         let val = pct_u32(used);
         let reset = data
             .five_h_resets_at
-            .map(|r| format!(" ({})", fmt_clock_time(r)))
-            .unwrap_or_default();
+            .map_or_default(|r| format!(" ({})", fmt_clock_time(r)));
         let pace = data
             .five_h_resets_at
             .and_then(|r| {

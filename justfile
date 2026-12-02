@@ -83,12 +83,12 @@ precommit: precommit-fleet
     trap 'rm -f "$tmpfile" "$staged_list"' EXIT
     status=0
     git diff --cached --name-only -z --diff-filter=d > "$staged_list"
-    (
-        set -e
-        just lint
-        xargs -r -0 git add < "$staged_list"
-        just test
-    ) > "$tmpfile" 2>&1 || status=$?
+    # An && chain, not `set -e` in a subshell: set -e is ignored in a command run on the left of ||.
+    {
+        just lint &&
+            xargs -r -0 git add < "$staged_list" &&
+            just test
+    } > "$tmpfile" 2>&1 || status=$?
     if [ $status -ne 0 ]; then
         cat "$tmpfile"
         exit $status
@@ -167,7 +167,7 @@ lint-workflows:
     #!/usr/bin/env bash
     set -uo pipefail
     status=0
-    uvx zizmor@1.32.0 --offline . || status=$?
+    uvx zizmor@1.33.1 --offline . || status=$?
     if [ "$status" -eq 3 ]; then
         echo "lint-workflows: nothing to audit"
         exit 0
