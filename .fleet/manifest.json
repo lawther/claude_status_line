@@ -122,16 +122,16 @@
         {
           "executable": true,
           "path": ".fleet/core/check_recipes_wired.py",
-          "sha256": "951eadd1253407c7c850272e422b806cf36f99e4ec48edb8e82f7378e33a9552"
+          "sha256": "7f359a4851bad998691cd998577907773612d3a611e1b91a84791783ec494d28"
         },
         {
           "executable": true,
           "path": ".fleet/core/fleet_config.py",
-          "sha256": "d5ab9743752823be23b4cd732ab89a602cc97b8eb97b55090873879844567303"
+          "sha256": "e3956913ad89972f53f7099aabf25dcb0d951a9e747febbae69e2ce41bb47eee"
         }
       ],
       "registrations": [],
-      "source": "fleet@38c641f"
+      "source": "fleet@52e01b3-dirty"
     },
     "git_hooks": {
       "blocks": [
@@ -168,7 +168,7 @@
           "begin": "# BEGIN FLEET RECIPES (GITHUB)",
           "end": "# END FLEET RECIPES (GITHUB)",
           "path": "justfile",
-          "sha256": "bfc14c6c4678cc2af9b837d73983db3d77920e85c1dfbcf246f6f2de2e88e3b2"
+          "sha256": "d3be35959d1690e127092907c882ed0244fbe9a31ad6b05fc18bb1d5e5cd2689"
         }
       ],
       "files": [
@@ -189,7 +189,7 @@
         }
       ],
       "registrations": [],
-      "source": "fleet@3d39e44"
+      "source": "fleet@a1f8eeb"
     },
     "rules": {
       "blocks": [
