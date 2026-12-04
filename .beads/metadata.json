@@ -1,0 +1,7 @@
+{
+  "database": "dolt",
+  "backend": "dolt",
+  "dolt_mode": "embedded",
+  "dolt_database": "claude_status_line",
+  "project_id": "7700c79c-1d5c-49b8-9936-aefcf299984e"
+}

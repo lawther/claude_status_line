@@ -2,49 +2,48 @@
   "hooks": {
     "PreToolUse": [
       {
-        "matcher": "Bash",
         "hooks": [
           {
             "command": "\"$CLAUDE_PROJECT_DIR\"/.fleet/claude_hooks/block-override-flags.sh",
-            "type": "command",
-            "statusMessage": "Checking for override flags..."
+            "statusMessage": "Checking for override flags...",
+            "type": "command"
           },
           {
             "command": "\"$CLAUDE_PROJECT_DIR\"/.fleet/claude_hooks/check_bead_model.py",
-            "type": "command",
-            "statusMessage": "Checking bead model label..."
+            "statusMessage": "Checking bead model label...",
+            "type": "command"
           },
           {
             "command": "\"$CLAUDE_PROJECT_DIR\"/.fleet/claude_hooks/validate_dep_type.py",
-            "type": "command",
-            "statusMessage": "Checking dependency type..."
+            "statusMessage": "Checking dependency type...",
+            "type": "command"
           },
           {
             "command": "\"$CLAUDE_PROJECT_DIR\"/.fleet/claude_hooks/require_npm_deps.py",
-            "type": "command",
-            "statusMessage": "Checking npm tooling runs after _npm-deps..."
+            "statusMessage": "Checking npm tooling runs after _npm-deps...",
+            "type": "command"
           }
-        ]
+        ],
+        "matcher": "Bash"
       },
       {
-        "matcher": "Bash|Write|Edit",
         "hooks": [
           {
             "command": "\"$CLAUDE_PROJECT_DIR\"/.fleet/claude_hooks/check_diary_prose.py",
-            "type": "command",
-            "statusMessage": "Checking for diary prose..."
+            "statusMessage": "Checking for diary prose...",
+            "type": "command"
           },
           {
             "command": "\"$CLAUDE_PROJECT_DIR\"/.fleet/claude_hooks/check_no_em_dash.py",
-            "type": "command",
-            "statusMessage": "Checking for em dashes..."
+            "statusMessage": "Checking for em dashes...",
+            "type": "command"
           }
-        ]
+        ],
+        "matcher": "Bash|Write|Edit"
       }
     ],
     "SessionStart": [
       {
-        "matcher": "",
         "hooks": [
           {
             "command": "bd prime --memories-only --hook-json",
@@ -54,7 +53,17 @@
             "command": "\"$CLAUDE_PROJECT_DIR\"/.fleet/claude_hooks/update_deps_staleness.py",
             "type": "command"
           }
-        ]
+        ],
+        "matcher": ""
+      },
+      {
+        "hooks": [
+          {
+            "command": "bd prime --hook-json",
+            "type": "command"
+          }
+        ],
+        "matcher": ""
       }
     ]
   }
