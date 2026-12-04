@@ -38,7 +38,7 @@ enum CompressionLevel {
     CompactSevenD,
     CompactFiveH,
     CompactCtx,
-    DropCtxSize,
+    DropCtxTokens,
     DropModel,
     DropCacheExpiry,
 }
@@ -67,7 +67,7 @@ impl CompressionLevel {
         Self::CompactSevenD,
         Self::CompactFiveH,
         Self::CompactCtx,
-        Self::DropCtxSize,
+        Self::DropCtxTokens,
         Self::DropModel,
         Self::DropCacheExpiry,
     ];
@@ -91,7 +91,7 @@ impl CompressionLevel {
             | Self::CompactSevenD
             | Self::CompactFiveH
             | Self::CompactCtx
-            | Self::DropCtxSize
+            | Self::DropCtxTokens
             | Self::DropModel
             | Self::DropCacheExpiry => 5,
         }
@@ -124,8 +124,8 @@ impl CompressionLevel {
     fn compact_ctx(self) -> bool {
         self >= Self::CompactCtx
     }
-    fn show_ctx_size(self) -> bool {
-        self < Self::DropCtxSize
+    fn show_ctx_tokens(self) -> bool {
+        self < Self::DropCtxTokens
     }
     fn show_model(self) -> bool {
         self < Self::DropModel
@@ -169,11 +169,16 @@ fn mini_bar(percent: u32, width: usize) -> String {
     s
 }
 
-fn fmt_ctx_size(tokens: u64) -> String {
-    if tokens >= 1_000_000 {
-        format!("{}M", tokens / 1_000_000)
+const TOKENS_PER_THOUSAND: u64 = 1_000;
+const TOKENS_PER_MILLION: u64 = TOKENS_PER_THOUSAND * TOKENS_PER_THOUSAND;
+
+fn fmt_token_count(tokens: u64) -> String {
+    if tokens >= TOKENS_PER_MILLION {
+        format!("{}M", tokens / TOKENS_PER_MILLION)
+    } else if tokens >= TOKENS_PER_THOUSAND {
+        format!("{}k", tokens / TOKENS_PER_THOUSAND)
     } else {
-        format!("{}k", tokens / 1_000)
+        tokens.to_string()
     }
 }
 
@@ -342,7 +347,7 @@ struct StatusData {
     model: String,
     effort: Option<String>,
     ctx_used: Option<f64>,
-    ctx_size: Option<u64>,
+    ctx_tokens: Option<u64>,
     five_h_used: Option<f64>,
     five_h_resets_at: Option<u64>,
     seven_d_used: Option<f64>,
@@ -363,7 +368,7 @@ impl StatusData {
                 .to_string(),
             effort: v["effort"]["level"].as_str().map(str::to_string),
             ctx_used: v["context_window"]["used_percentage"].as_f64(),
-            ctx_size: v["context_window"]["context_window_size"].as_u64(),
+            ctx_tokens: v["context_window"]["total_input_tokens"].as_u64(),
             five_h_used: v["rate_limits"]["five_hour"]["used_percentage"].as_f64(),
             five_h_resets_at: v["rate_limits"]["five_hour"]["resets_at"].as_u64(),
             seven_d_used: v["rate_limits"]["seven_day"]["used_percentage"].as_f64(),
@@ -400,14 +405,14 @@ fn build_output(data: &StatusData, level: CompressionLevel, now: u64) -> String 
 
     if let Some(ctx) = data.ctx_used {
         let val = pct_u32(ctx);
-        let size = if level.show_ctx_size() {
-            data.ctx_size
-                .map_or(String::new(), |n| format!(" ({})", fmt_ctx_size(n)))
+        let tokens = if level.show_ctx_tokens() {
+            data.ctx_tokens
+                .map_or(String::new(), |n| format!(" ({})", fmt_token_count(n)))
         } else {
             String::new()
         };
         parts.push(format!(
-            "{}{}{size}\x1b[0m",
+            "{}{}{tokens}\x1b[0m",
             color_by_used(val),
             fmt_metric("ctx", val, level.compact_ctx(), bar_width),
         ));
@@ -590,18 +595,25 @@ mod tests {
         assert_eq!(pct_u32(105.0), 100);
     }
 
-    // --- fmt_ctx_size ---
+    // --- fmt_token_count ---
+
+    #[test]
+    fn formats_tokens_below_thousand_as_raw_count() {
+        // A fresh session can have only a few hundred tokens; "0k" would hide that.
+        assert_eq!(fmt_token_count(0), "0");
+        assert_eq!(fmt_token_count(999), "999");
+    }
 
     #[test]
     fn formats_tokens_below_million_as_k() {
-        assert_eq!(fmt_ctx_size(200_000), "200k");
-        assert_eq!(fmt_ctx_size(999_999), "999k");
+        assert_eq!(fmt_token_count(200_000), "200k");
+        assert_eq!(fmt_token_count(999_999), "999k");
     }
 
     #[test]
     fn formats_tokens_at_or_above_million_as_m() {
-        assert_eq!(fmt_ctx_size(1_000_000), "1M");
-        assert_eq!(fmt_ctx_size(2_500_000), "2M");
+        assert_eq!(fmt_token_count(1_000_000), "1M");
+        assert_eq!(fmt_token_count(2_500_000), "2M");
     }
 
     // --- mini_bar ---
@@ -674,7 +686,7 @@ mod tests {
         assert!(!l.compact_seven_d());
         assert!(!l.compact_five_h());
         assert!(!l.compact_ctx());
-        assert!(l.show_ctx_size());
+        assert!(l.show_ctx_tokens());
         assert!(l.show_model());
         assert!(l.show_cache_expiry());
     }
@@ -692,7 +704,7 @@ mod tests {
         assert!(l.compact_seven_d());
         assert!(l.compact_five_h());
         assert!(l.compact_ctx());
-        assert!(!l.show_ctx_size());
+        assert!(!l.show_ctx_tokens());
         assert!(!l.show_model());
         assert!(!l.show_cache_expiry());
     }
@@ -744,9 +756,9 @@ mod tests {
         let c7 = CompressionLevel::CompactSevenD;
         assert!(c7.compact_seven_d());
         assert!(!c7.compact_five_h());
-        // DropCtxSize drops ctx size but model still present
-        let dcs = CompressionLevel::DropCtxSize;
-        assert!(!dcs.show_ctx_size());
+        // DropCtxTokens drops ctx token count but model still present
+        let dcs = CompressionLevel::DropCtxTokens;
+        assert!(!dcs.show_ctx_tokens());
         assert!(dcs.show_model());
         assert!(dcs.show_cache_expiry());
         // DropModel drops model but cache hit rate persists
@@ -770,6 +782,31 @@ mod tests {
     }
 
     #[test]
+    fn ctx_label_shows_tokens_used_not_model_window() {
+        // Claude Code measures used_percentage against the auto-compact window, but
+        // context_window_size is the model's full window. Showing the full window
+        // beside the percentage would make "9% (1M)" read as 90k when it means 36k.
+        let json = serde_json::json!({
+            "model": {"display_name": "Opus 5.5"},
+            "context_window": {
+                "used_percentage": 9,
+                "total_input_tokens": 36_000,
+                "context_window_size": 1_000_000
+            }
+        });
+        let data = StatusData::from_json(&json);
+        let output = build_output(&data, CompressionLevel::Full, 0);
+        assert!(
+            output.contains("9% (36k)"),
+            "expected '9% (36k)': {output:?}"
+        );
+        assert!(
+            !output.contains("1M"),
+            "full window should not appear: {output:?}"
+        );
+    }
+
+    #[test]
     fn cache_expires_at_absent_when_prompt_cache_missing() {
         let json = serde_json::json!({"model": {"display_name": "Sonnet 4.6"}});
         let data = StatusData::from_json(&json);
@@ -782,7 +819,7 @@ mod tests {
             "model": {"display_name": "Sonnet 4.6"},
             "context_window": {
                 "used_percentage": 20,
-                "context_window_size": 200_000
+                "total_input_tokens": 40_000
             },
             "rate_limits": {
                 "seven_day": {"used_percentage": 10, "resets_at": 9_999_999_999_u64}
@@ -839,7 +876,7 @@ mod tests {
             "model": {"display_name": "Sonnet 4.6"},
             "context_window": {
                 "used_percentage": 20,
-                "context_window_size": 200_000
+                "total_input_tokens": 40_000
             },
             "prompt_cache": {"expires_at": 1_700_000_000_u64}
         });

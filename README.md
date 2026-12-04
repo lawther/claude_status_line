@@ -5,7 +5,7 @@ A status line renderer for [Claude Code](https://claude.ai/code). Reads the JSON
 ## What it shows
 
 - **Model** and **effort level** (e.g. `Sonnet 4.6 (high)`)
-- **Context window** usage with bar and token count
+- **Context window** usage with bar and the number of tokens in context. The percentage is measured against the auto-compact window, matching `/context`
 - **5-hour** and **7-day** rate limit usage with reset times
 - **Pace indicator** — projects your current burn rate to end-of-window and warns when you're on track to exceed the limit
 - **Session cost**
@@ -14,7 +14,7 @@ The output compresses automatically to fit any terminal width, shrinking bars an
 
 ## Examples
 
-In this example, you've used 24% of your current 200k token context window, 9% of your 5h quota, and are on pace to use 46% of the weekly quota. The 5h quota will refresh at 20:30.
+In this example, you've used 24% of your auto-compact context window, 9% of your 5h quota, and are on pace to use 46% of the weekly quota. The 5h quota will refresh at 20:30.
 
 <img src="screenshots/screenshot1.png" alt="screenshot 1" width="1024">
 
