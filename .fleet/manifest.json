@@ -107,6 +107,12 @@
           "sha256": "05e5ec373bc691fc2bbf16cd8103fd5293f2f668041cd8819d9644b50fb48366"
         },
         {
+          "begin": "# BEGIN FLEET IGNORES",
+          "end": "# END FLEET IGNORES",
+          "path": ".gitignore",
+          "sha256": "f467ce7274133d8b2e9d4ca7e685063e9885ce63c8ddcfc964d5869de1c75aa4"
+        },
+        {
           "begin": "# BEGIN FLEET RECIPES (CORE)",
           "end": "# END FLEET RECIPES (CORE)",
           "path": "justfile",
@@ -131,7 +137,7 @@
         }
       ],
       "registrations": [],
-      "source": "fleet@8315a9a"
+      "source": "fleet@27d9de9"
     },
     "git_hooks": {
       "blocks": [
