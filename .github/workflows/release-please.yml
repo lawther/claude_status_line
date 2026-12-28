@@ -97,8 +97,16 @@ jobs:
           REPOSITORY: ${{ github.repository }}
         run: gh release upload "$TAG_NAME" "$ARCHIVE" --repo "$REPOSITORY"
 
+  # The release's own run of CI: the one this push starts is separate, and nothing here could wait for it.
+  ci:
+    needs: release-please
+    if: ${{ needs.release-please.outputs.release_created }}
+    permissions:
+      contents: read
+    uses: ./.github/workflows/ci.yml # zizmor: ignore[self-repository] -- the $/ syntax is rejected by actionlint and undocumented by GitHub
+
   publish-release:
-    needs: [release-please, build]
+    needs: [release-please, build, ci]
     if: ${{ needs.release-please.outputs.release_created }}
     runs-on: ubuntu-latest
     permissions:
