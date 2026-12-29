@@ -67,6 +67,7 @@ jobs:
       - name: Build
         env:
           TARGET: ${{ matrix.target }}
+        shell: bash
         run: cargo build --release --target "$TARGET"
 
       - name: Package (Unix)
@@ -95,6 +96,7 @@ jobs:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           TAG_NAME: ${{ needs.release-please.outputs.tag_name }}
           REPOSITORY: ${{ github.repository }}
+        shell: bash
         run: gh release upload "$TAG_NAME" "$ARCHIVE" --repo "$REPOSITORY"
 
   # The release's own run of CI: the one this push starts is separate, and nothing here could wait for it.
