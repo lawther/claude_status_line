@@ -156,6 +156,11 @@
       "files": [
         {
           "executable": true,
+          "path": ".fleet/git_hooks/commit-msg",
+          "sha256": "47f06df6efac3b41d5a1ef43e8a9130d712fa98d4f766b8f93a8bdf5a7977e28"
+        },
+        {
+          "executable": true,
           "path": ".fleet/git_hooks/pre-commit",
           "sha256": "f8592f82ef37a4e12913d9159c81b7ae05882a026b81a525ae7fef70f005f90d"
         },
@@ -171,7 +176,7 @@
         }
       ],
       "registrations": [],
-      "source": "fleet@79faa6c"
+      "source": "fleet@9dead5f"
     },
     "github": {
       "blocks": [

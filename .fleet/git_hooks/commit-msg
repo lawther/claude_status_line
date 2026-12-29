@@ -1,0 +1,46 @@
+#!/bin/sh
+# Fleet-managed copy of fleet payload/git_hooks/commit-msg. Do not edit it here:
+#      edit it there, then run `just sync` in fleet.
+# Git commit-msg hook — refuses a commit message that credits an AI agent.
+#
+# git runs this for `git commit` (with -m, -F, an editor or --amend), but not for a clean
+# cherry-pick, revert or rebase, which replay a message that is already written.
+#
+# Every pattern is anchored to the start of a line, so prose, an indented quotation and the diff
+# `git commit -v` appends to the message file all pass.
+#
+# This file is version-controlled in .fleet/git_hooks/. To activate it on a fresh clone:
+#
+#   git config core.hooksPath .fleet/git_hooks
+#
+# Or run: just setup-git-hooks
+
+# Agent and vendor names. One that is also a common first name is listed by its bot account.
+agent='(claude|anthropic|openai|chatgpt|gpt|codex|gemini|copilot|cursor|cursoragent|aider|windsurf|opencode|ampcode|devin-ai-integration|google-labs-jules)'
+word_end='([^[:alnum:]]|$)'
+
+# In order: a co-author named for an agent; a co-author at a no-reply mailbox, which agents use
+# and people do not; trailers only agents write; a session or thread reference; and the
+# "Generated with" line.
+found=$(grep -niE \
+    -e "^co-authored-by[[:space:]]*:(.*[^[:alnum:]])?${agent}${word_end}" \
+    -e "^co-authored-by[[:space:]]*:.*<no-?reply@" \
+    -e "^(assisted-by|generated-by|made-with)[[:space:]]*:" \
+    -e "^[[:alpha:]]+-(session|thread)(-id)?[[:space:]]*:[[:space:]]*[^[:space:]]+[[:space:]]*$" \
+    -e "^(🤖[[:space:]]*)?(generated|made) (with|by) \[?${agent}${word_end}" \
+    -e "^🤖.*(generated|made) (with|by) " \
+    -- "$1")
+
+case $? in
+    1) exit 0 ;;
+    0) ;;
+    *)
+        echo "error: could not read the commit message, so nothing was committed" >&2
+        exit 1
+        ;;
+esac
+
+echo "error: this commit message credits an AI agent, which this repo does not allow:" >&2
+printf '%s\n' "$found" | sed 's/^\([0-9]*\):/    line \1: /' >&2
+echo "Delete each line listed, then commit again." >&2
+exit 1
