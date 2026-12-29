@@ -123,7 +123,7 @@
         {
           "executable": false,
           "path": ".fleet/core/check_integrity.py",
-          "sha256": "17453caacca51cac79bd1129f5f4390bd944df239bd4922ccf38bed7b24e993f"
+          "sha256": "af80b7bcdcb18242b600a448877b8e5cc7c8b2ef612311ed84d07ea7beedc9c6"
         },
         {
           "executable": true,
@@ -138,11 +138,11 @@
         {
           "executable": false,
           "path": ".fleet/core/just_dump.py",
-          "sha256": "32b7ef4afc7f2c18ed55b7322d021af1d72b39d07b6732ae5e12402bc2bd384a"
+          "sha256": "4bbcc1d2142226d619f01d649ba82fc3b03cc904123a6a38101c6a72d4dad91e"
         }
       ],
       "registrations": [],
-      "source": "fleet@55120df"
+      "source": "fleet@c8a2455"
     },
     "git_hooks": {
       "blocks": [

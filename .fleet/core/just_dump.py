@@ -81,7 +81,8 @@ def dump_justfile(justfile: pathlib.Path) -> str:
     result = subprocess.run(
         ["just", "--justfile", str(justfile), "--dump", "--dump-format", "json"],
         capture_output=True,
-        text=True,
+        # just writes UTF-8 everywhere; Windows would otherwise decode it in its own code page.
+        encoding="utf-8",
         check=False,
     )
     if result.returncode != 0:

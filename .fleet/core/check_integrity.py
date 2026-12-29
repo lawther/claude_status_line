@@ -11,7 +11,8 @@
 The manifest names, for each family, every file and every marked block (in the justfile,
 or in the rules file) that sync wrote into this repo, with the sha256 of the bytes it
 wrote, and every Claude Code hook registration it owns in .claude/settings.json. This
-script reads only this repo, so it runs the same in the git hook and in CI.
+script reads only this repo, so it runs the same in the git hook and in CI. A file's executable
+bit is compared too, except on Windows, whose filesystems do not hold one.
 
 A failure means a managed copy was edited in place, or deleted. Make the change in
 fleet, under the payload path the block header or manifest names, and sync it back.
@@ -26,6 +27,7 @@ import argparse
 import enum
 import hashlib
 import json
+import os
 import pathlib
 import stat
 import sys
@@ -37,6 +39,8 @@ import pydantic
 MANIFEST_PATH = pathlib.Path(".fleet") / "manifest.json"
 SETTINGS_PATH = pathlib.Path(".claude") / "settings.json"
 SCHEMA = 1
+# Windows reports a mode it derives from the file's name, not the bit git recorded.
+_HOLDS_EXECUTABLE_BIT = os.name == "posix"
 
 FamilyName = NewType("FamilyName", str)
 
@@ -168,7 +172,7 @@ def _check_file(root: pathlib.Path, family: FamilyName, record: FileRecord) -> l
         return [Finding(family, record.path, Problem.MISSING)]
     if sha256_file(path) != record.sha256:
         return [Finding(family, record.path, Problem.CHANGED)]
-    if is_executable(path) != record.executable:
+    if _HOLDS_EXECUTABLE_BIT and is_executable(path) != record.executable:
         return [Finding(family, record.path, Problem.MODE_CHANGED)]
     return []
 
