@@ -39,7 +39,7 @@
 
 # Checks Architecture
 
-- The justfile is each repo's single source of truth for checks. To add, change or remove one, edit the justfile recipe, then update `.github/workflows/ci.yml` to match: CI calls `just <recipe>`, never inline command logic. The git pre-commit hook runs `just precommit`, so it needs no change of its own.
+- The justfile is each repo's single source of truth for checks. To add, change or remove one, edit a recipe that `just precommit` runs. CI installs its tools and runs `just precommit`, nothing else, and so does the git pre-commit hook, so neither needs a change of its own.
 
 # Task Tracking
 
