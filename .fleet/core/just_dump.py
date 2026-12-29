@@ -7,6 +7,7 @@ A library for the checks in `.fleet/`, so each reads a recipe the same way.
 
 from __future__ import annotations
 
+import re
 import subprocess
 from typing import TYPE_CHECKING
 
@@ -14,8 +15,15 @@ import pydantic
 
 if TYPE_CHECKING:
     import pathlib
+    from collections.abc import Iterator
 
 _VARIABLE = "variable"
+_CONTINUATION = re.compile(r"\\\n\s*")
+# A shebang is not a comment: `#!/usr/bin/env -S uv run --script` runs uv.
+_COMMENT = re.compile(r"^\s*#(?!!).*$", re.MULTILINE)
+# A message naming a command does not run it, unless it substitutes the command's output.
+_MESSAGE = re.compile(r"""\b(?:echo|printf)\s+(?:"[^"$`]*"|'[^']*')""")
+_JUST_CALL = re.compile(r"(?<![\w./-])just[ \t]+(?P<words>[^;&|()\n]*)")
 
 
 class JustError(Exception):
@@ -94,3 +102,42 @@ def dump_justfile(justfile: pathlib.Path) -> str:
 def read(justfile: pathlib.Path) -> Dump:
     """`justfile`'s recipes, aliases and variables. Raises `JustError` when `just` cannot parse it."""
     return Dump.model_validate_json(dump_justfile(justfile))
+
+
+def commands(script: str) -> str:
+    """`script` without its comments and messages, each command on one line."""
+    return _MESSAGE.sub("", _COMMENT.sub("", _CONTINUATION.sub(" ", script)))
+
+
+def called(script: str, justfile: Dump) -> Iterator[str]:
+    """The recipes `script` runs with `just`. Words after a recipe that takes parameters are its arguments."""
+    for call in _JUST_CALL.finditer(commands(script)):
+        for word in call["words"].split():
+            alias = justfile.aliases.get(word)
+            name = alias.target if alias else word
+            if name in justfile.recipes:
+                yield name
+                if justfile.recipes[name].parameters:
+                    break
+
+
+def reached_recipes(names: Iterator[str] | list[str], justfile: Dump) -> list[str]:
+    """`names` and every recipe they run, by dependency or by `just` call, to any depth."""
+    reached: list[str] = []
+    pending = list(names)
+    while pending:
+        name = pending.pop(0)
+        if name in reached or name not in justfile.recipes:
+            continue
+        reached.append(name)
+        recipe = justfile.recipes[name]
+        pending += [dependency.recipe for dependency in recipe.dependencies]
+        pending += called(justfile.body_text(recipe), justfile)
+    return reached
+
+
+def reached_commands(script: str, justfile: Dump) -> Iterator[str]:
+    """The commands of `script`, then of each recipe it reaches."""
+    yield commands(script)
+    for name in reached_recipes(called(script, justfile), justfile):
+        yield commands(justfile.body_text(justfile.recipes[name]))

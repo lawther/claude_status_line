@@ -138,11 +138,11 @@
         {
           "executable": false,
           "path": ".fleet/core/just_dump.py",
-          "sha256": "4bbcc1d2142226d619f01d649ba82fc3b03cc904123a6a38101c6a72d4dad91e"
+          "sha256": "80f158e44d1ba3ffb18175579b54f537b3bf48ded962b556a6ddff0cebbedadf"
         }
       ],
       "registrations": [],
-      "source": "fleet@c8a2455"
+      "source": "fleet@45c24b1"
     },
     "git_hooks": {
       "blocks": [
