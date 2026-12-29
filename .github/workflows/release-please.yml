@@ -99,16 +99,32 @@ jobs:
         shell: bash
         run: gh release upload "$TAG_NAME" "$ARCHIVE" --repo "$REPOSITORY"
 
-  # The release's own run of CI: the one this push starts is separate, and nothing here could wait for it.
-  ci:
+  # Nothing here runs the tests, so a release whose exact code CI has not passed stops here.
+  verify-tested:
     needs: release-please
     if: ${{ needs.release-please.outputs.release_created }}
+    runs-on: ubuntu-latest
     permissions:
+      actions: read
       contents: read
-    uses: ./.github/workflows/ci.yml # zizmor: ignore[self-repository] -- the $/ syntax is rejected by actionlint and undocumented by GitHub
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Install just
+        uses: taiki-e/install-action@22bcfa50df7492e061fabef284e558f934ac863e # v2.91.9
+        with:
+          tool: just
+
+      - name: Check CI passed this release's code
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG_NAME: ${{ needs.release-please.outputs.tag_name }}
+        run: just verify-release-tested "$TAG_NAME"
 
   publish-release:
-    needs: [release-please, build, ci]
+    needs: [release-please, build, verify-tested]
     if: ${{ needs.release-please.outputs.release_created }}
     runs-on: ubuntu-latest
     permissions:
