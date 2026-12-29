@@ -13,8 +13,8 @@
 Nothing stops a release PR being merged with its CI red, unapproved, or run before main moved on.
 So the job that ships must itself be behind the gate, which is either of:
 
-- `just precommit`, run on the code being shipped; or
-- `just verify-release-tested <tag>`, which proves a successful CI run tested the tag's exact tree.
+- `just verify-release-tested <tag>`, which proves a successful CI run tested the tag's exact tree; or
+- `just precommit`, for a CI job that holds a secret. check_validated_once.py keeps it out of releases.
 
 A job ships if it can reach users: it holds a secret other than GITHUB_TOKEN, may write packages
 or mint an identity token, or runs a publishing command or action. release-please's own step does
@@ -152,7 +152,7 @@ def problems(parsed_workflows: list[workflows.Parsed]) -> list[workflows.Problem
         found += [
             workflows.Problem(
                 path,
-                f"job {name!r} can ship code the gate has not passed; before it ships, run `just precommit` or"
+                f"job {name!r} can ship code the gate has not passed; before it ships, run"
                 " `just verify-release-tested <tag>` in it, or make it need a job that does",
             )
             for name, job in workflow.jobs.items()

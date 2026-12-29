@@ -184,7 +184,7 @@
           "begin": "# BEGIN FLEET RECIPES (GITHUB)",
           "end": "# END FLEET RECIPES (GITHUB)",
           "path": "justfile",
-          "sha256": "2f8a1037047296e4b5dfbbb9caafe57cafc4af2522ba3b9b815b462f6a617384"
+          "sha256": "9789cacdd6e67d6bceab99f237a908e629ed433d4ff6cfae8e44124378af9461"
         }
       ],
       "files": [
@@ -201,12 +201,12 @@
         {
           "executable": true,
           "path": ".fleet/github/check_ci_has_uv.py",
-          "sha256": "0e11765bf47412ef35d047939b9f43717bdb9b95e85f59e1f8399776c58a58a0"
+          "sha256": "bd7cb836ad22e296406fe696e61df190020c8234cedae576b43bba98b1c4519b"
         },
         {
           "executable": true,
           "path": ".fleet/github/check_ci_triggers.py",
-          "sha256": "c6fd24b3483fb2fab6b0dc0684e59a7d498ec251402b013f1a736e4cba591659"
+          "sha256": "c98f15d5ccd5a04c40f08c8a9b221bd46cc27ac1fa40d42810f18d6a56c0e8cd"
         },
         {
           "executable": true,
@@ -216,16 +216,26 @@
         {
           "executable": true,
           "path": ".fleet/github/check_release_gated.py",
-          "sha256": "afe7ce5b120f111eb1e054eaaeca0f121e548078363fa8a9e370bceed625d487"
+          "sha256": "e07554b1405489945c58b18f439276ac8dd1eeb976e28e1cff4d86b514b5bc69"
+        },
+        {
+          "executable": true,
+          "path": ".fleet/github/check_validated_once.py",
+          "sha256": "694a1c48e77f0fb76907564e458c845b8e0f2c14dabbdcc2830932956cff4d03"
+        },
+        {
+          "executable": true,
+          "path": ".fleet/github/check_windows_shell.py",
+          "sha256": "6afbc654f009cd61c52697c6dc58805babfd4c1f7d78c64e6390388a0cb081d4"
         },
         {
           "executable": false,
           "path": ".fleet/github/workflows.py",
-          "sha256": "be5e31dc87285213dd271227ca712cd0502e54342ff980d3b3fb707e43761642"
+          "sha256": "0c89de8c2fd3a22c80922cf3360a4a33c364667b7c2916dd64d94b54b1aa9a9f"
         }
       ],
       "registrations": [],
-      "source": "fleet@f728116"
+      "source": "fleet@0b636d0"
     },
     "rules": {
       "blocks": [

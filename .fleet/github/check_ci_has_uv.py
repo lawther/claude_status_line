@@ -34,10 +34,6 @@ import importlib
 import pathlib
 import re
 import sys
-from typing import TYPE_CHECKING
-
-if TYPE_CHECKING:
-    from collections.abc import Iterator
 
 # Importing a sibling would otherwise leave a __pycache__ beside the delivered copies, an
 # untracked directory in .fleet/ that nothing owns.
@@ -52,52 +48,13 @@ just_dump = importlib.import_module("just_dump")
 workflows = importlib.import_module("workflows")
 
 _SETUP_UV = "astral-sh/setup-uv@"
-_CONTINUATION = re.compile(r"\\\n\s*")
-# A shebang is not a comment: `#!/usr/bin/env -S uv run --script` runs uv.
-_COMMENT = re.compile(r"^\s*#(?!!).*$", re.MULTILINE)
-# A message naming a command does not run it, unless it substitutes the command's output.
-_MESSAGE = re.compile(r"""\b(?:echo|printf)\s+(?:"[^"$`]*"|'[^']*')""")
 # With an argument, and as a word of its own: `uv.lock`, `setup-uv` and `command -v uv` run nothing.
 _RUNS_UV = re.compile(r"(?<![\w./-])uvx?[ \t]+[\w-]")
-_JUST_CALL = re.compile(r"(?<![\w./-])just[ \t]+(?P<words>[^;&|()\n]*)")
-
-
-def _commands(script: str) -> str:
-    """`script` without its comments and messages, each command on one line."""
-    return _MESSAGE.sub("", _COMMENT.sub("", _CONTINUATION.sub(" ", script)))
-
-
-def _called(commands: str, justfile: just_dump.Dump) -> Iterator[str]:
-    """The recipes `commands` run with `just`. Words after a recipe that takes parameters are its arguments."""
-    for call in _JUST_CALL.finditer(commands):
-        for word in call["words"].split():
-            alias = justfile.aliases.get(word)
-            name = alias.target if alias else word
-            if name in justfile.recipes:
-                yield name
-                if justfile.recipes[name].parameters:
-                    break
 
 
 def reaches_uv(script: str, justfile: just_dump.Dump) -> bool:
     """True if `script` runs uv, itself or through a recipe in `justfile`."""
-    seen: set[str] = set()
-    pending = [_commands(script)]
-    while pending:
-        commands = pending.pop()
-        if _RUNS_UV.search(commands):
-            return True
-        for name in set(_called(commands, justfile)) - seen:
-            reached = [name]
-            while reached:
-                current = reached.pop()
-                if current in seen:
-                    continue
-                seen.add(current)
-                recipe = justfile.recipes[current]
-                pending.append(_commands(justfile.body_text(recipe)))
-                reached += [dependency.recipe for dependency in recipe.dependencies]
-    return False
+    return any(_RUNS_UV.search(commands) for commands in just_dump.reached_commands(script, justfile))
 
 
 def lacks_uv(job: workflows.Job, justfile: just_dump.Dump) -> bool:

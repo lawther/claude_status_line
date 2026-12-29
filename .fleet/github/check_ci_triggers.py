@@ -71,13 +71,13 @@ class Event(enum.StrEnum):
     WORKFLOW_DISPATCH = "workflow_dispatch"
 
 
-def _fails_other_pull_requests(step: workflows.Step) -> bool:
+def fails_other_pull_requests(step: workflows.Step) -> bool:
     condition = str(step.condition)
     return _HEAD_REF in condition and RELEASE_BRANCH_PREFIX in condition and step.run.strip().endswith(_FAIL_COMMAND)
 
 
 def _is_gate(job: workflows.Job) -> bool:
-    return not job.needs and any(_fails_other_pull_requests(step) for step in job.steps)
+    return not job.needs and any(fails_other_pull_requests(step) for step in job.steps)
 
 
 def _is_release_please(text: str) -> bool:

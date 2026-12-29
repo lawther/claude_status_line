@@ -48,13 +48,25 @@ class Step(Model):
     condition: str | bool = pydantic.Field(default="", alias="if")
     run: str = ""
     uses: str = ""
+    shell: str = ""
     env: dict[str, object] | str = {}
     inputs: dict[str, object] = pydantic.Field(default={}, alias="with")
     continue_on_error: bool | str = pydantic.Field(default=False, alias="continue-on-error")
 
 
+class RunDefaults(Model):
+    shell: str = ""
+
+
+class Defaults(Model):
+    run: RunDefaults = RunDefaults()
+
+
 class Job(Model):
     needs: list[str] = []
+    runs_on: object = pydantic.Field(default="", alias="runs-on")
+    strategy: dict[str, object] | str = {}
+    defaults: Defaults = Defaults()
     condition: str | bool = pydantic.Field(default="", alias="if")
     uses: str = ""
     secrets: dict[str, object] | str = {}
@@ -78,6 +90,7 @@ class Workflow(Model):
     triggers: dict[str, Filter] = {}
     permissions: dict[str, str] | str = {}
     env: dict[str, object] | str = {}
+    defaults: Defaults = Defaults()
     jobs: dict[str, Job] = {}
 
     @pydantic.field_validator("triggers", mode="before")
@@ -131,7 +144,7 @@ def parse(text: str) -> Workflow:
     try:
         document = _DOCUMENT.validate_python(yaml.safe_load(text))
         triggers = next((document[key] for key in _ON_KEYS if key in document), {})
-        fields = {key: document[key] for key in ("permissions", "env", "jobs") if key in document}
+        fields = {key: document[key] for key in ("permissions", "env", "defaults", "jobs") if key in document}
         return Workflow.model_validate({"triggers": triggers, **fields})
     except pydantic.ValidationError as error:
         problem = error.errors()[0]
