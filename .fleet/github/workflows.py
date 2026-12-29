@@ -119,7 +119,7 @@ class GitError(Exception):
 
 def tracked_files(root: pathlib.Path) -> list[str]:
     """The paths git tracks in the repo at `root`."""
-    completed = subprocess.run(["git", "-C", str(root), "ls-files"], capture_output=True, text=True, check=False)
+    completed = subprocess.run(["git", "-C", str(root), "ls-files"], capture_output=True, encoding="utf-8", check=False)
     if completed.returncode != 0:
         message = f"git cannot list the files in {root}: {completed.stderr.strip()}"
         raise GitError(message)

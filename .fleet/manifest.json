@@ -191,7 +191,7 @@
         {
           "executable": true,
           "path": ".fleet/github/check_actions_pinned.py",
-          "sha256": "580a3f0788cf1ec0ff6b4f10f62a5fbf42cf346bf3780d2a14bf4ddc2744002c"
+          "sha256": "49c0cc7404cfd81246099ef0330fce94d84f0c776e13ead6f47fb93194af86ea"
         },
         {
           "executable": true,
@@ -206,7 +206,7 @@
         {
           "executable": true,
           "path": ".fleet/github/check_no_dependabot.py",
-          "sha256": "1cfdc67d5de75cf2afab2534b42a764e28de66381525f5a9a85c85afbe5f9a06"
+          "sha256": "4f3e7ae8641a41e7ce08e50f19aa91173e23d727dc827b66f39f4cbb0d592162"
         },
         {
           "executable": true,
@@ -216,11 +216,11 @@
         {
           "executable": false,
           "path": ".fleet/github/workflows.py",
-          "sha256": "b28acc394b6bd55d99da4f6094713241b89e7ffa166508baa7c166bd38f1c02a"
+          "sha256": "be5e31dc87285213dd271227ca712cd0502e54342ff980d3b3fb707e43761642"
         }
       ],
       "registrations": [],
-      "source": "fleet@3d84d19"
+      "source": "fleet@f728116"
     },
     "rules": {
       "blocks": [
