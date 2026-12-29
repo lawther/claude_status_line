@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.6.1](https://github.com/lawther/claude_status_line/compare/claude_status_line-v0.6.0...claude_status_line-v0.6.1) (2026-12-29)
+
+
+### Bug Fixes
+
+* **release:** run the Windows build and upload steps in bash ([49219ee](https://github.com/lawther/claude_status_line/commit/49219ee5b17425d9e49b764ccf11562f421655ad))
+
 ## [0.6.0](https://github.com/lawther/claude_status_line/compare/claude_status_line-v0.5.0...claude_status_line-v0.6.0) (2026-12-29)
 
 
